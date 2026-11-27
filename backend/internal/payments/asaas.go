@@ -37,6 +37,7 @@ type Payment struct {
 	Status            string      `json:"status"`
 	BillingType       string      `json:"billingType"`
 	Value             json.Number `json:"value"`
+	NetValue          json.Number `json:"netValue"`
 	PaymentDate       string      `json:"paymentDate"`
 	Deleted           bool        `json:"deleted"`
 }

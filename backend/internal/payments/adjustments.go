@@ -193,7 +193,7 @@ func (m *Manager) retireUnpaidPix(ctx context.Context, a, id string) error {
 	if e != nil {
 		return e
 	}
-	client, ok := m.Clients[a]
+	client, ok := m.asaasClient(ctx, a)
 	if !ok {
 		return bankUnavailable()
 	}

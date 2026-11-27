@@ -1,0 +1,13 @@
+{
+  "name": "NOME REAL DO TITULAR OU EMPRESA",
+  "email": "titular@example.com",
+  "cpfCnpj": "PREENCHER_DOCUMENTO_REAL",
+  "companyType": "MEI",
+  "taxRegime": "MEI",
+  "mobilePhone": "PREENCHER_CELULAR",
+  "incomeValue": 1000.00,
+  "address": "PREENCHER_LOGRADOURO",
+  "addressNumber": "PREENCHER_NUMERO",
+  "province": "PREENCHER_BAIRRO",
+  "postalCode": "PREENCHER_CEP"
+}

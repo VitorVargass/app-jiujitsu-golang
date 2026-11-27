@@ -70,7 +70,7 @@ func (h Handler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	provider := "infinitepay"
-	if _, ok := h.Manager.Clients[r.PathValue("academy")]; ok {
+	if _, ok := h.Manager.asaasClient(r.Context(), r.PathValue("academy")); ok {
 		provider = "asaas"
 	}
 	if h.Manager.Infinite != nil {
@@ -154,12 +154,13 @@ func (h Handler) Status(w http.ResponseWriter, r *http.Request) {
 			core.Fail(w, e)
 			return
 		}
-		if status.Connected || h.Manager.Clients[a].Connection.ID == "" {
+		_, asaasConnected := h.Manager.asaasClient(r.Context(), a)
+		if status.Connected || !asaasConnected {
 			core.Write(w, 200, status)
 			return
 		}
 	}
-	c, ok := h.Manager.Clients[a]
+	c, ok := h.Manager.asaasClient(r.Context(), a)
 	env := "disabled"
 	if ok {
 		env = c.Connection.Environment
@@ -167,7 +168,7 @@ func (h Handler) Status(w http.ResponseWriter, r *http.Request) {
 	core.Write(w, 200, map[string]any{"connected": ok, "provider": "asaas", "environment": env})
 }
 func (h Handler) Webhook(w http.ResponseWriter, r *http.Request) {
-	conn, ok := h.Manager.Connections[r.PathValue("connection")]
+	conn, ok := h.Manager.asaasWebhookConnection(r.Context(), r.PathValue("connection"))
 	if !ok || subtle.ConstantTimeCompare([]byte(r.Header.Get("asaas-access-token")), []byte(conn.WebhookToken)) != 1 {
 		core.Fail(w, core.E(401, "invalid_webhook", "Notificação não autorizada."))
 		return
@@ -212,7 +213,12 @@ func (h Handler) Webhook(w http.ResponseWriter, r *http.Request) {
 		core.Fail(w, e)
 		return
 	}
-	p, e := h.Manager.Clients[conn.AcademyID].get(r.Context(), event.Payment.ID)
+	client, available := h.Manager.asaasClient(r.Context(), conn.AcademyID)
+	if !available {
+		core.Fail(w, bankUnavailable())
+		return
+	}
+	p, e := client.get(r.Context(), event.Payment.ID)
 	if e != nil {
 		core.Fail(w, bankUnavailable())
 		return

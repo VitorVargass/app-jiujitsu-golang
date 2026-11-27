@@ -62,6 +62,13 @@ func (m *Manager) saveIntegration(ctx context.Context, a string, in IntegrationI
 	if _, e := m.Access.Require(ctx, a, "admin"); e != nil {
 		return e
 	}
+	var asaasExists bool
+	if e := m.Repo.DB.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM asaas_connections WHERE academy_id=$1)", a).Scan(&asaasExists); e != nil {
+		return e
+	}
+	if asaasExists {
+		return core.E(409, "asaas_account_exists", "Existe um cadastro Asaas nesta academia. Confira com o suporte antes de trocar o provedor.")
+	}
 	p := m.Infinite
 	if p == nil || len(p.Key) != 32 {
 		return core.E(503, "integration_unavailable", "O servidor ainda não habilitou a configuração de recebimentos.")

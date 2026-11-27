@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AsaasAccountCard } from "./AsaasAccountCard";
 import { Linking, Switch, View } from "react-native";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AcademyShell, RoleGate } from "../shared/AcademyShell";
@@ -71,6 +72,12 @@ function Content() {
     },
   });
   const data = integration.data;
+  if (data?.provider === "asaas") {
+    return <AcademyShell title="Recebimentos" subtitle="Receba as mensalidades na conta da academia" swipeEnabled={false}>
+      <AsaasAccountCard academy={a} />
+      <Card><Heading>Asaas conectado</Heading><Label>O Pix das mensalidades usa a conta Asaas da academia. A disponibilidade para receber e as tarifas dependem da aprovação e do contrato no Asaas.</Label></Card>
+    </AcademyShell>;
+  }
   return (
     <AcademyShell
       title="Recebimentos"
@@ -88,6 +95,7 @@ function Content() {
         </Card>
       ) : (
         <>
+          <AsaasAccountCard academy={a} />
           <Card>
             <Heading>InfinitePay</Heading>
             <Label>

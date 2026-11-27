@@ -14,3 +14,7 @@ ios/
 *.log
 artifacts/
 backend/asaas-connections.json
+backend/asaas-connections.json.recovery
+**/asaas-pilot-account.private.json
+**/asaas-connections.private.json
+**/asaas-connections.private.json.recovery

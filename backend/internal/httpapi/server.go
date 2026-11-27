@@ -192,6 +192,8 @@ func NewWithPayments(db *pgxpool.Pool, origins string, bank *payments.Manager) h
 	protected("PATCH "+base+"/invoices/{invoice}/discount", bankHandler.Discount)
 	protected("POST "+base+"/invoices/{invoice}/manual-payment", bankHandler.ManualPayment)
 	protected("GET "+base+"/invoices/{invoice}/history", bankHandler.History)
+	protected("POST "+base+"/asaas-account", bankHandler.CreateAsaasAccount)
+	protected("GET "+base+"/asaas-account", bankHandler.AsaasAccountStatus)
 	protected("GET "+base+"/payment-integration", bankHandler.Status)
 	protected("PUT "+base+"/payment-integration", bankHandler.SaveIntegration)
 	protected("PATCH "+base+"/payment-integration", bankHandler.ToggleIntegration)

@@ -109,7 +109,7 @@ func (m *Manager) pix(ctx context.Context, a, id string, reissue bool) (PixResul
 	if e != nil {
 		return PixResult{}, e
 	}
-	client, ok := m.Clients[a]
+	client, ok := m.asaasClient(ctx, a)
 	if !ok {
 		return PixResult{}, core.E(503, "payments_not_configured", "A academia ainda não habilitou os pagamentos Pix.")
 	}
@@ -236,7 +236,7 @@ func (m *Manager) Cancel(ctx context.Context, a, id string) error {
 		return e
 	}
 	for _, c := range all {
-		client, ok := m.Clients[a]
+		client, ok := m.asaasClient(ctx, a)
 		if !ok {
 			return bankUnavailable()
 		}
@@ -277,7 +277,36 @@ func (m *Manager) Reconcile(ctx context.Context) error {
 	if e := m.reconcileInfinite(ctx); e != nil {
 		return e
 	}
-	for a, client := range m.Clients {
+	clients := map[string]Asaas{}
+	for a, c := range m.Clients {
+		clients[a] = c
+	}
+	rows, err := m.Repo.DB.Query(ctx, "SELECT academy_id FROM asaas_connections WHERE state='configured'")
+	if err != nil {
+		return err
+	}
+	var ids []string
+	for rows.Next() {
+		var a string
+		if err = rows.Scan(&a); err != nil {
+			rows.Close()
+			return err
+		}
+		ids = append(ids, a)
+	}
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return err
+	}
+	for _, a := range ids {
+		c, ok := m.asaasClient(ctx, a)
+		if !ok {
+			return bankUnavailable()
+		}
+		clients[a] = c
+	}
+	for a, client := range clients {
 		charges, e := m.Repo.Pending(ctx, a)
 		if e != nil {
 			return e
